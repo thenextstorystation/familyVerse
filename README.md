@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FamilyVerse 🌳
 
-## Getting Started
+A private, invite-only family platform where the extended family lives as a Pixar-style
+animated world — built from [FamilyVerse-Requirements.md](../FamilyVerse-Requirements.md).
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000, pick any family member on the demo sign-in screen
+(try **Anichettan** for the admin experience) and explore. The app self-seeds a
+24-member, 4-generation demo family (`data/db.json`) on first run — delete that
+file to reset the demo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What's inside
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Area | Requirement coverage |
+|---|---|
+| **Home feed** | Birthday/anniversary strip (celebration poses), posts + reactions + comments, page-scoped posts, upcoming events, live polls |
+| **Family Tree** (`/tree`) | Pan/zoom/pinch canvas, animated character nodes, generation color-coding, couple + parent-child edges, search → focused subtree ("their tree"), deceased members with sepia + halo, tap → profile card |
+| **Family** (`/members`) | Directory grouped by generation; rich profile pages with privacy-aware fields, mini relationship panel, activity |
+| **Character studio** | Procedural Pixar-style SVG character per member (deterministic, cached everywhere); regenerate → pick flow with a per-member cap — the queued-AI pipeline states are all in place |
+| **Events** (`/events`) | RSVP (yes/maybe/no + headcount), attendee roster as characters; get-together workspace: itinerary, activity committees, admin assignment, accept/decline with reason, task checklists, budget roll-up |
+| **Polls** (`/polls`) | Single & multi-choice, deadlines, animated live results, change-vote-before-deadline |
+| **Funds** (`/funds`) | Multi-fund ledger, contributions/expenses, reversal-only corrections, per-member contribution summary, CSV export, audit trail |
+| **Admin** (`/admin`) | Approval queue, member stats, fund snapshot, event prep progress, audit log |
+| **Roles** | Admin / member / viewer enforced in actions and UI |
 
-## Learn More
+Design per the spec: warm cream/sky palette with coral/teal/amber, Baloo 2 +
+Nunito, spring-feel motion (compositor-driven CSS, `prefers-reduced-motion`
+respected), 17px base font, fully responsive with bottom tabs on mobile.
 
-To learn more about Next.js, take a look at the following resources:
+## Production swap seams
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The demo runs with zero external services. Each seam is one module:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Database** — `src/lib/store.ts` (JSON file today) → Prisma + Postgres. All
+  reads/writes go through `readDb`/`mutateDb`.
+- **Auth** — `src/lib/session.ts` (cookie demo session) → Clerk. Map
+  `clerkUserId → member`; the invite/approval flow already exists.
+- **AI characters** — `src/lib/actions.ts` (`regenerateCharacter`/`finishCharacter`)
+  and `src/components/PixarAvatar.tsx`. Today: deterministic procedural SVG.
+  Production: photo upload → queued image-generation job → cache the character
+  image URL on the member; the generating/choose/cap states are already wired.
+- **Media** — add S3-compatible storage for photos/receipts (fields exist).
