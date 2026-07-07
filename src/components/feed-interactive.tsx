@@ -96,7 +96,7 @@ export function CommentSection({ post, me, membersById }: { post: Post; me: Memb
   );
 }
 
-export function Composer({ me, pages }: { me: Member; pages: Array<{ id: string; name: string }> }) {
+export function Composer({ me, pages, defaultPageId }: { me: Member; pages: Array<{ id: string; name: string }>; defaultPageId?: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
   if (me.role === "viewer") return null;
@@ -122,6 +122,7 @@ export function Composer({ me, pages }: { me: Member; pages: Array<{ id: string;
         <select
           name="pageId"
           aria-label="Share to"
+          defaultValue={defaultPageId ?? ""}
           className="cursor-pointer rounded-xl border-2 border-cream-deep bg-card px-3 py-1.5 text-[13px] font-extrabold text-ink-soft outline-none focus:border-teal"
         >
           <option value="">🌏 Whole family</option>

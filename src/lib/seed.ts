@@ -240,6 +240,10 @@ export function buildSeed(): Db {
   return {
     members,
     relationships,
+    relRequests: [],
+    invites: [
+      { id: rid("inv"), code: "ONAM2026", createdBy: "anil", createdAt: "2026-07-01T09:00:00.000Z", usedBy: "nikhil" },
+    ],
     pages: [
       {
         id: "kochi",

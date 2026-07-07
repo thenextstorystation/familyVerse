@@ -191,9 +191,29 @@ export interface AppNotification {
   read: boolean;
 }
 
+export interface Invite {
+  id: string;
+  code: string;
+  createdBy: string;
+  createdAt: string;
+  usedBy?: string; // member id of the sign-up that consumed it
+}
+
+/** A member-proposed link that needs an admin's yes/no (req 16). */
+export interface RelationshipRequest {
+  id: string;
+  from: string;
+  to: string;
+  type: RelationshipType;
+  requestedBy: string;
+  requestedAt: string;
+  status: "pending" | "approved" | "rejected";
+}
+
 export interface Db {
   members: Member[];
   relationships: Relationship[];
+  relRequests: RelationshipRequest[];
   posts: Post[];
   pages: FamilyPage[];
   events: FamilyEvent[];
@@ -202,4 +222,5 @@ export interface Db {
   txns: Txn[];
   audit: AuditEntry[];
   notifications: AppNotification[];
+  invites: Invite[];
 }

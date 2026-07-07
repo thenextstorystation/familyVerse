@@ -6,7 +6,7 @@ import { PageHeader, Pill } from "@/components/ui";
 import { fmtDateTime, TODAY } from "@/lib/format";
 
 export default async function EventsPage() {
-  await requireMember();
+  const me = await requireMember();
   const db = await readDb();
   const membersById = new Map(db.members.map((m) => [m.id, m]));
   const events = [...db.events].sort((a, b) => a.start.localeCompare(b.start));
@@ -57,7 +57,20 @@ export default async function EventsPage() {
 
   return (
     <div>
-      <PageHeader kicker="Gatherings big & small" title="Events" />
+      <PageHeader
+        kicker="Gatherings big & small"
+        title="Events"
+        action={
+          me.role === "admin" ? (
+            <Link
+              href="/events/new"
+              className="rounded-2xl bg-coral px-4 py-2 font-display text-[14.5px] font-bold text-white shadow-puff transition hover:-translate-y-0.5 hover:bg-coral-deep"
+            >
+              + New event
+            </Link>
+          ) : undefined
+        }
+      />
       <div className="grid gap-5 md:grid-cols-2">
         {upcoming.map((e, i) => <EventCard key={e.id} e={e} index={i} />)}
       </div>

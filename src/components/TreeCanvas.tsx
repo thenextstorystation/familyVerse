@@ -33,13 +33,11 @@ export function TreeCanvas({ members, relationships }: Props) {
   const pinch = useRef<{ dist: number; scale: number } | null>(null);
   const fittedOnce = useRef(false);
 
-  const db = useMemo(() => ({ members, relationships, posts: [], pages: [], events: [], polls: [], funds: [], txns: [], audit: [], notifications: [] }), [members, relationships]);
-
   const visibleMembers = useMemo(() => {
     if (!focus) return members;
-    const keep = focusSet(focus, db);
+    const keep = focusSet(focus, relationships);
     return members.filter((m) => keep.has(m.id));
-  }, [members, focus, db]);
+  }, [members, relationships, focus]);
 
   const layout = useMemo(() => layoutTree(visibleMembers, relationships), [visibleMembers, relationships]);
   const byId = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);

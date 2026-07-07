@@ -1,4 +1,4 @@
-import type { Db, Member, Relationship } from "./types";
+import type { Member, Relationship, RelationshipType } from "./types";
 
 /** Derived relationship helpers + the tree layout used by the canvas. */
 
@@ -211,9 +211,50 @@ export function layoutTree(members: Member[], rels: Relationship[]): TreeLayout 
   return { nodes, edges, width: width + 40, height: height + 40 };
 }
 
+function isAncestorOf(candidate: string, of: string, rels: Relationship[]): boolean {
+  const stack = [of];
+  const seen = new Set<string>();
+  while (stack.length) {
+    const cur = stack.pop()!;
+    for (const p of parentsOf(cur, rels)) {
+      if (p === candidate) return true;
+      if (!seen.has(p)) { seen.add(p); stack.push(p); }
+    }
+  }
+  return false;
+}
+
+/**
+ * Validate a proposed link (req 16): no self-relations, no duplicate links,
+ * max two parents, no circular ancestry, one spouse per person.
+ * For parent-ish types, `from` is the parent and `to` the child.
+ */
+export function validateRelationship(
+  from: string,
+  to: string,
+  type: RelationshipType,
+  rels: Relationship[],
+): { ok: true } | { ok: false; reason: string } {
+  if (from === to) return { ok: false, reason: "Someone can't be related to themselves." };
+  const dup = rels.some(
+    (r) => (r.from === from && r.to === to) || (r.type === "spouse" && type === "spouse" && r.from === to && r.to === from),
+  );
+  if (dup) return { ok: false, reason: "These two are already linked." };
+
+  if (type === "spouse") {
+    if (spouseOf(from, rels)) return { ok: false, reason: "The first person already has a partner on the tree." };
+    if (spouseOf(to, rels)) return { ok: false, reason: "The second person already has a partner on the tree." };
+    return { ok: true };
+  }
+
+  // parent / adopted / step — from is the parent, to the child
+  if (parentsOf(to, rels).length >= 2) return { ok: false, reason: "That person already has two parents mapped." };
+  if (isAncestorOf(to, from, rels)) return { ok: false, reason: "That would make someone their own ancestor — impossible loop." };
+  return { ok: true };
+}
+
 /** ids to keep when focusing the tree on one person */
-export function focusSet(id: string, db: Db): Set<string> {
-  const rels = db.relationships;
+export function focusSet(id: string, rels: Relationship[]): Set<string> {
   const keep = new Set<string>([id]);
   // ancestors
   const up = [id];

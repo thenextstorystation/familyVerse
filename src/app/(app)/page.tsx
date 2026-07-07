@@ -153,14 +153,17 @@ export default async function HomePage() {
           </Card>
 
           <Card tone="amber">
-            <h2 className="mb-1 font-display text-lg font-bold">My pages</h2>
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold">My pages</h2>
+              <Link href="/pages" className="text-[13px] font-extrabold text-amber-deep hover:underline">All pages →</Link>
+            </div>
             <div className="space-y-1">
               {myPages.map((p) => (
-                <div key={p.id} className="flex items-center gap-2 py-1">
+                <Link key={p.id} href={`/pages/${p.id}`} className="flex items-center gap-2 rounded-xl px-1.5 py-1.5 transition hover:bg-card">
                   <span className="h-3 w-3 rounded-full" style={{ background: `hsl(${p.hue} 70% 55%)` }} aria-hidden />
                   <span className="text-[14px] font-extrabold text-ink-soft">{p.name}</span>
                   <span className="ml-auto text-[12px] font-bold text-ink-faint">{p.members.length}</span>
-                </div>
+                </Link>
               ))}
               {myPages.length === 0 && <p className="text-sm font-semibold text-ink-faint">No pages yet — an admin can add you.</p>}
             </div>

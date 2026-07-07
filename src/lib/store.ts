@@ -15,7 +15,11 @@ let lock: Promise<unknown> = Promise.resolve();
 async function ensureDb(): Promise<Db> {
   try {
     const raw = await fs.readFile(DB_PATH, "utf8");
-    return JSON.parse(raw) as Db;
+    const db = JSON.parse(raw) as Db;
+    // backfill collections added after the file was first seeded
+    db.relRequests ??= [];
+    db.invites ??= [];
+    return db;
   } catch {
     const seed = buildSeed();
     await fs.mkdir(path.dirname(DB_PATH), { recursive: true });

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readDb } from "@/lib/store";
 import { requireMember } from "@/lib/session";
-import { approveMember } from "@/lib/actions";
+import { approveMember, createInvite, resolveRelationshipRequest } from "@/lib/actions";
 import { PixarAvatar } from "@/components/PixarAvatar";
 import { Card, EmptyState, MemberChip, PageHeader, Pill } from "@/components/ui";
 import { fmtDate, fmtDateTime, inr, timeAgo, TODAY } from "@/lib/format";
@@ -33,9 +33,35 @@ export default async function AdminPage() {
     { label: "Open polls", value: String(openPolls.length), sub: "votes rolling in", tone: "sky" as const },
   ];
 
+  const pendingRels = db.relRequests.filter((r) => r.status === "pending");
+  const openInvites = db.invites.filter((i) => !i.usedBy).slice(0, 4);
+  const byId = new Map(db.members.map((m) => [m.id, m]));
+  const nameOf = (id: string) => byId.get(id)?.fullName ?? id;
+
   return (
     <div>
-      <PageHeader kicker="Family coordinator HQ" title="Admin Dashboard" />
+      <PageHeader
+        kicker="Family coordinator HQ"
+        title="Admin Dashboard"
+        action={
+          <div className="flex flex-wrap gap-2">
+            {[
+              { href: "/events/new", label: "+ Event" },
+              { href: "/polls/new", label: "+ Poll" },
+              { href: "/members/new", label: "+ Member" },
+              { href: "/pages", label: "+ Page" },
+            ].map((a) => (
+              <Link
+                key={a.href}
+                href={a.href}
+                className="rounded-2xl border-2 border-cream-deep bg-card px-3.5 py-2 text-[13.5px] font-extrabold text-teal-deep shadow-puff transition hover:-translate-y-0.5 hover:border-teal"
+              >
+                {a.label}
+              </Link>
+            ))}
+          </div>
+        }
+      />
 
       {/* stat cards */}
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -82,6 +108,63 @@ export default async function AdminPage() {
                       </button>
                     </form>
                   </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* Relationship requests */}
+        {pendingRels.length > 0 && (
+          <Card tone="sky" className="lg:col-span-2">
+            <h2 className="mb-3 font-display text-xl font-bold">Proposed family links</h2>
+            <div className="space-y-2.5">
+              {pendingRels.map((r) => (
+                <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-card p-3.5 shadow-puff">
+                  <span className="min-w-0 flex-1 text-[14px] font-extrabold text-ink-soft">
+                    {nameOf(r.from)}
+                    <span className="mx-1.5 font-black text-teal-deep">
+                      {r.type === "spouse" ? "💑 partner of" : r.type === "adopted" ? "💛 adoptive parent of" : r.type === "step" ? "🪜 step-parent of" : "👪 parent of"}
+                    </span>
+                    {nameOf(r.to)}
+                    <span className="block text-[12px] font-bold text-ink-faint">proposed by {nameOf(r.requestedBy)} · {timeAgo(r.requestedAt)}</span>
+                  </span>
+                  <div className="flex gap-2">
+                    <form action={resolveRelationshipRequest.bind(null, r.id, true)}>
+                      <button className="cursor-pointer rounded-2xl bg-teal px-4 py-1.5 font-display text-[13.5px] font-bold text-white shadow-puff transition hover:-translate-y-0.5 hover:bg-teal-deep">
+                        ✓ Add to tree
+                      </button>
+                    </form>
+                    <form action={resolveRelationshipRequest.bind(null, r.id, false)}>
+                      <button className="cursor-pointer rounded-2xl border-2 border-coral/50 bg-card px-3.5 py-1.5 text-[13px] font-extrabold text-coral-deep shadow-puff transition hover:-translate-y-0.5 hover:bg-coral-soft">
+                        Decline
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {/* Invites */}
+        <Card className="lg:col-span-2">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold">Invite links</h2>
+            <form action={createInvite}>
+              <button className="cursor-pointer rounded-2xl bg-teal px-4 py-2 font-display text-[13.5px] font-bold text-white shadow-puff transition hover:-translate-y-0.5 hover:bg-teal-deep">
+                + New invite link
+              </button>
+            </form>
+          </div>
+          {openInvites.length === 0 ? (
+            <p className="text-sm font-semibold text-ink-faint">No open invites. Generate one and send it to a family member — links are single-use.</p>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {openInvites.map((i) => (
+                <div key={i.id} className="flex items-center justify-between gap-3 rounded-2xl bg-cream-deep/60 px-4 py-2.5">
+                  <code className="text-[14px] font-black tracking-wider text-teal-deep">/join/{i.code}</code>
+                  <span className="text-[11.5px] font-bold text-ink-faint">by {byId.get(i.createdBy)?.nickname ?? i.createdBy}</span>
                 </div>
               ))}
             </div>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readDb } from "@/lib/store";
 import { requireMember } from "@/lib/session";
+import { addActivity, addScheduleItem } from "@/lib/actions";
+import { Field, inputCls } from "@/components/forms";
 import { PixarAvatar } from "@/components/PixarAvatar";
 import { ActivityCard, RsvpControl } from "@/components/events-interactive";
 import { Card, Pill } from "@/components/ui";
@@ -54,7 +56,7 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           {/* Itinerary */}
-          {e.schedule.length > 0 && (
+          {(e.schedule.length > 0 || (me.role === "admin" && e.isGetTogether)) && (
             <Card>
               <h2 className="mb-4 font-display text-xl font-bold">The day&apos;s plan</h2>
               <ol className="relative space-y-0 border-l-3 border-dashed border-sky-deep pl-5">
@@ -69,6 +71,18 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
                   </li>
                 ))}
               </ol>
+              {me.role === "admin" && (
+                <details className="mt-4 rounded-2xl border-2 border-dashed border-teal/40 bg-teal-soft/30 px-4 py-3">
+                  <summary className="cursor-pointer text-[13.5px] font-extrabold text-teal-deep">+ Add to the schedule</summary>
+                  <form action={addScheduleItem.bind(null, e.id)} className="mt-3 grid gap-3 sm:grid-cols-[110px_minmax(0,1fr)_auto]">
+                    <Field label="Time"><input name="time" required placeholder="14:30" pattern="[0-2][0-9]:[0-5][0-9]" className={inputCls} /></Field>
+                    <Field label="What"><input name="title" required placeholder="e.g. Cake cutting" className={inputCls} /></Field>
+                    <div className="self-end">
+                      <button className="cursor-pointer rounded-2xl bg-teal px-4 py-2.5 font-display text-[14px] font-bold text-white shadow-puff transition hover:-translate-y-0.5 hover:bg-teal-deep">Add</button>
+                    </div>
+                  </form>
+                </details>
+              )}
             </Card>
           )}
 
@@ -84,6 +98,27 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
                   <ActivityCard key={a.id} event={e} activity={a} me={me} membersById={membersById} assignable={assignable} />
                 ))}
               </div>
+              {me.role === "admin" && (
+                <details className="mt-4 rounded-blob border-2 border-dashed border-teal/50 bg-teal-soft/40 px-5 py-4">
+                  <summary className="cursor-pointer font-display text-[15px] font-bold text-teal-deep">+ Add an activity</summary>
+                  <form action={addActivity.bind(null, e.id)} className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <Field label="Title"><input name="title" required placeholder="e.g. Kids' games corner" className={inputCls} /></Field>
+                    <Field label="Time slot"><input name="timeSlot" placeholder="e.g. 15:00 – 17:00" className={inputCls} /></Field>
+                    <Field label="Description" className="sm:col-span-2">
+                      <input name="description" placeholder="What this committee owns." className={inputCls} />
+                    </Field>
+                    <Field label="People needed"><input name="needed" type="number" min={1} max={20} defaultValue={2} className={inputCls} /></Field>
+                    <Field label="Checklist" hint="one task per line" className="sm:col-span-2">
+                      <textarea name="tasks" rows={3} className={inputCls + " resize-none"} placeholder={"Buy prizes\nPrint the quiz"} />
+                    </Field>
+                    <div className="sm:col-span-2">
+                      <button className="cursor-pointer rounded-2xl bg-teal px-5 py-2.5 font-display text-[15px] font-bold text-white shadow-puff transition hover:-translate-y-0.5 hover:bg-teal-deep">
+                        Add activity
+                      </button>
+                    </div>
+                  </form>
+                </details>
+              )}
             </section>
           )}
         </div>

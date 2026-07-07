@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { readDb } from "@/lib/store";
 import { requireMember } from "@/lib/session";
 import { PollWidget } from "@/components/feed-interactive";
@@ -14,7 +15,20 @@ export default async function PollsPage() {
 
   return (
     <div>
-      <PageHeader kicker="Family decisions, made together" title="Polls" />
+      <PageHeader
+        kicker="Family decisions, made together"
+        title="Polls"
+        action={
+          me.role === "admin" ? (
+            <Link
+              href="/polls/new"
+              className="rounded-2xl bg-coral px-4 py-2 font-display text-[14.5px] font-bold text-white shadow-puff transition hover:-translate-y-0.5 hover:bg-coral-deep"
+            >
+              + New poll
+            </Link>
+          ) : undefined
+        }
+      />
       <div className="grid gap-5 lg:grid-cols-2">
         {open.map((p) => (
           <PollWidget key={p.id} poll={p} me={me} membersById={membersById} />

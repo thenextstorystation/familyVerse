@@ -52,9 +52,17 @@ export default async function MemberProfile({ params }: { params: Promise<{ id: 
         kicker={m.deathDate ? "Remembered with love" : undefined}
         title={m.fullName}
         action={
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             {m.role === "admin" && <Pill tone="coral">Admin</Pill>}
             {m.nickname && <Pill tone="amber">“{m.nickname}”</Pill>}
+            {canEdit && (
+              <Link
+                href={`/members/${m.id}/edit`}
+                className="rounded-2xl border-2 border-cream-deep bg-card px-4 py-2 text-[13.5px] font-extrabold text-teal-deep shadow-puff transition hover:-translate-y-0.5 hover:border-teal"
+              >
+                ✏️ Edit profile
+              </Link>
+            )}
           </div>
         }
       />
