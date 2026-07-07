@@ -26,7 +26,10 @@ file to reset the demo.
 | **Events** (`/events`) | RSVP (yes/maybe/no + headcount), attendee roster as characters; get-together workspace: itinerary, activity committees, admin assignment, accept/decline with reason, task checklists, budget roll-up |
 | **Polls** (`/polls`) | Single & multi-choice, deadlines, animated live results, change-vote-before-deadline |
 | **Funds** (`/funds`) | Multi-fund ledger, contributions/expenses, reversal-only corrections, per-member contribution summary, CSV export, audit trail |
-| **Admin** (`/admin`) | Approval queue, member stats, fund snapshot, event prep progress, audit log |
+| **Admin** (`/admin`) | Approval queue, proposed-link reviews, invite links, quick-create, member stats, fund snapshot, event prep progress, audit log |
+| **Profiles & mapping** | Edit any field with per-field privacy (family/admins/hidden); admins create profiles for elders & ancestors; relationship mapping with impossible-link validation — member proposals go through admin approval |
+| **Pages** (`/pages`) | Family sub-groups with their own feed and membership; admins create pages |
+| **Invites** (`/join/CODE`) | Single-use invite links; sign-up lands in the admin approval queue |
 | **Roles** | Admin / member / viewer enforced in actions and UI |
 
 Design per the spec: warm cream/sky palette with coral/teal/amber, Baloo 2 +
