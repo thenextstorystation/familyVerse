@@ -30,6 +30,11 @@ file to reset the demo.
 | **Profiles & mapping** | Edit any field with per-field privacy (family/admins/hidden); admins create profiles for elders & ancestors; relationship mapping with impossible-link validation — member proposals go through admin approval |
 | **Pages** (`/pages`) | Family sub-groups with their own feed and membership; admins create pages |
 | **Invites** (`/join/CODE`) | Single-use invite links; sign-up lands in the admin approval queue |
+| **Relationship calculator** (`/relation`) | "How is X related to me?" path-finding with gendered terms, Malayalam kin names (Achan, Muthashi, Chettan…), in-law handling, and the path drawn through the tree |
+| **Tree poster** (`/tree/poster`) | High-resolution printable SVG poster — print landscape or save as PDF |
+| **Memories** (`/memories`) | Shared albums (linkable to events), real photo uploads (JPG/PNG/WEBP/GIF, 8 MB cap), member tagging, auth-gated private delivery |
+| **Badges** | Computed participation badges on profiles (Committee star, Fund pillar, Memory keeper…) |
+| **PWA** | Installable: web manifest, icons, theme color; private no-index metadata |
 | **Roles** | Admin / member / viewer enforced in actions and UI |
 
 Design per the spec: warm cream/sky palette with coral/teal/amber, Baloo 2 +
