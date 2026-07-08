@@ -569,6 +569,72 @@ export async function joinWithInvite(code: string, formData: FormData) {
   redirect(`/join/${code}?done=1`);
 }
 
+// ── Memories ──────────────────────────────────────────────────────
+export async function createAlbum(formData: FormData) {
+  const me = await requireMember();
+  if (me.role === "viewer") return;
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title) redirect(`/memories?error=${encodeURIComponent("The album needs a title.")}`);
+  const id = newId("alb");
+  await mutateDb((db) => {
+    db.albums.unshift({
+      id,
+      title,
+      description: String(formData.get("description") ?? "").trim() || undefined,
+      eventId: String(formData.get("eventId") ?? "") || undefined,
+      hue: hashStr(title) % 360,
+      createdBy: me.id,
+      createdAt: now(),
+    });
+    audit(db, me.id, "album.create", `Created album “${title}”`);
+  });
+  revalidatePath("/memories");
+  redirect(`/memories/${id}`);
+}
+
+export async function tagPhoto(photoId: string, formData: FormData) {
+  const me = await requireMember();
+  if (me.role === "viewer") return;
+  const memberId = String(formData.get("memberId") ?? "");
+  let albumId: string | undefined;
+  await mutateDb((db) => {
+    const p = db.photos.find((x) => x.id === photoId);
+    if (!p || !db.members.some((m) => m.id === memberId && m.status === "active")) return;
+    if (!p.tagged.includes(memberId)) p.tagged.push(memberId);
+    albumId = p.albumId;
+  });
+  if (albumId) revalidatePath(`/memories/${albumId}`);
+}
+
+export async function untagPhoto(photoId: string, memberId: string) {
+  const me = await requireMember();
+  // you can untag yourself; uploader and admins can untag anyone
+  let albumId: string | undefined;
+  await mutateDb((db) => {
+    const p = db.photos.find((x) => x.id === photoId);
+    if (!p) return;
+    const allowed = me.role === "admin" || p.uploadedBy === me.id || memberId === me.id;
+    if (!allowed) return;
+    p.tagged = p.tagged.filter((t) => t !== memberId);
+    albumId = p.albumId;
+  });
+  if (albumId) revalidatePath(`/memories/${albumId}`);
+}
+
+export async function deletePhoto(photoId: string) {
+  const me = await requireMember();
+  let albumId: string | undefined;
+  await mutateDb((db) => {
+    const p = db.photos.find((x) => x.id === photoId);
+    if (!p) return;
+    if (me.role !== "admin" && p.uploadedBy !== me.id) return;
+    db.photos = db.photos.filter((x) => x.id !== photoId);
+    albumId = p.albumId;
+    audit(db, me.id, "photo.delete", `Removed a photo from album ${albumId}`);
+  });
+  if (albumId) revalidatePath(`/memories/${albumId}`);
+}
+
 // ── Notifications ─────────────────────────────────────────────────
 export async function markNotificationsRead() {
   const me = await requireMember();

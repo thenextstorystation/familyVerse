@@ -93,3 +93,11 @@ h1, h2, h3, .font-display {
   outline-offset: 2px;
   border-radius: 6px;
 }
+
+/* poster printing: only the page content, edge to edge */
+@media print {
+  body { background: #fff; }
+  aside, header, nav { display: none !important; }
+  main { margin: 0 !important; padding: 0 !important; }
+  main > div { max-width: none !important; }
+}

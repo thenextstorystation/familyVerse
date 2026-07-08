@@ -322,7 +322,7 @@ export function TreeCanvas({ members, relationships }: Props) {
                   <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug text-ink-soft">{selectedMember.bio}</p>
                 )}
                 <RelationSummary member={selectedMember} byId={byId} relationships={relationships} />
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
                   <Link href={`/members/${selectedMember.id}`} className={btn.teal + " !px-4 !py-1.5 !text-[13px]"}>
                     Full profile
                   </Link>
@@ -332,6 +332,9 @@ export function TreeCanvas({ members, relationships }: Props) {
                   >
                     🌳 Their tree
                   </button>
+                  <Link href={`/relation?b=${selectedMember.id}`} className={btn.soft + " !px-4 !py-1.5 !text-[13px]"}>
+                    🧭 Related how?
+                  </Link>
                 </div>
               </div>
             </div>

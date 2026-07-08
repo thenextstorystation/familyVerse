@@ -6,6 +6,7 @@ import { PixarAvatar } from "@/components/PixarAvatar";
 import { CharacterStudio } from "@/components/CharacterStudio";
 import { Card, MemberChip, PageHeader, Pill } from "@/components/ui";
 import { childrenOf, generations, parentsOf, siblingsOf, spouseOf } from "@/lib/family";
+import { badgesFor } from "@/lib/badges";
 import { ageOf, canSee, fmtDate, GEN_COLORS, timeAgo } from "@/lib/format";
 
 export default async function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
@@ -27,6 +28,8 @@ export default async function MemberProfile({ params }: { params: Promise<{ id: 
   const sibs = get(siblingsOf(m.id, rels));
 
   const canEdit = me.id === m.id || me.role === "admin";
+  const badges = badgesFor(m, db);
+  const taggedPhotos = db.photos.filter((p) => p.tagged.includes(m.id)).slice(0, 6);
   const posts = db.posts.filter((p) => p.author === m.id).slice(0, 3);
   const myAssignments = db.events.flatMap((e) =>
     e.activities
@@ -55,6 +58,14 @@ export default async function MemberProfile({ params }: { params: Promise<{ id: 
           <div className="flex items-center gap-2">
             {m.role === "admin" && <Pill tone="coral">Admin</Pill>}
             {m.nickname && <Pill tone="amber">“{m.nickname}”</Pill>}
+            {m.id !== me.id && (
+              <Link
+                href={`/relation?b=${m.id}`}
+                className="rounded-2xl border-2 border-cream-deep bg-card px-4 py-2 text-[13.5px] font-extrabold text-teal-deep shadow-puff transition hover:-translate-y-0.5 hover:border-teal"
+              >
+                🧭 Related how?
+              </Link>
+            )}
             {canEdit && (
               <Link
                 href={`/members/${m.id}/edit`}
@@ -73,6 +84,19 @@ export default async function MemberProfile({ params }: { params: Promise<{ id: 
           <Card className="flex flex-col items-center text-center">
             <CharacterStudio member={m} canEdit={canEdit} ring={GEN_COLORS[gen % GEN_COLORS.length]} />
             {m.bio && <p className="mt-4 text-[14px] font-semibold leading-relaxed text-ink-soft">{m.bio}</p>}
+            {badges.length > 0 && (
+              <div className="mt-4 flex flex-wrap justify-center gap-1.5 border-t-2 border-cream-deep pt-4">
+                {badges.map((b) => (
+                  <span
+                    key={b.label}
+                    title={b.detail}
+                    className="inline-flex cursor-help items-center gap-1 rounded-full border-2 border-amber/50 bg-amber-soft px-2.5 py-0.5 text-[11.5px] font-black uppercase tracking-wide text-amber-deep"
+                  >
+                    <span aria-hidden>{b.emoji}</span> {b.label}
+                  </span>
+                ))}
+              </div>
+            )}
           </Card>
 
           <Card>
@@ -139,6 +163,23 @@ export default async function MemberProfile({ params }: { params: Promise<{ id: 
                       <span className="block text-[12px] font-bold text-ink-faint">{event.title}</span>
                     </span>
                     <Pill tone={status === "accepted" ? "leaf" : status === "declined" ? "coral" : "amber"}>{status}</Pill>
+                  </Link>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {taggedPhotos.length > 0 && (
+            <Card>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="font-display text-lg font-bold">Tagged memories</h2>
+                <Link href="/memories" className="text-[13px] font-extrabold text-teal-deep hover:underline">Albums →</Link>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {taggedPhotos.map((p) => (
+                  <Link key={p.id} href={`/memories/${p.albumId}`} className="block overflow-hidden rounded-xl border-2 border-cream-deep transition hover:-translate-y-0.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/photos/${p.id}`} alt={p.caption ?? "Family photo"} className="aspect-[4/3] w-full object-cover" loading="lazy" />
                   </Link>
                 ))}
               </div>

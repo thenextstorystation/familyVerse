@@ -19,6 +19,8 @@ async function ensureDb(): Promise<Db> {
     // backfill collections added after the file was first seeded
     db.relRequests ??= [];
     db.invites ??= [];
+    db.albums ??= buildSeed().albums;
+    db.photos ??= buildSeed().photos;
     return db;
   } catch {
     const seed = buildSeed();

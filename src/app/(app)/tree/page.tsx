@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { readDb } from "@/lib/store";
 import { requireMember } from "@/lib/session";
 import { TreeCanvas } from "@/components/TreeCanvas";
@@ -12,9 +13,20 @@ export default async function TreePage() {
         kicker="The Kaimal Family"
         title="Family Tree"
         action={
-          <p className="max-w-56 text-right text-[12.5px] font-bold leading-snug text-ink-faint">
-            Drag to wander · scroll or pinch to zoom · tap a character to meet them
-          </p>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/relation"
+              className="rounded-2xl border-2 border-cream-deep bg-card px-3.5 py-2 text-[13px] font-extrabold text-teal-deep shadow-puff transition hover:-translate-y-0.5 hover:border-teal"
+            >
+              🧭 Related how?
+            </Link>
+            <Link
+              href="/tree/poster"
+              className="rounded-2xl border-2 border-cream-deep bg-card px-3.5 py-2 text-[13px] font-extrabold text-teal-deep shadow-puff transition hover:-translate-y-0.5 hover:border-teal"
+            >
+              🖼️ Poster
+            </Link>
+          </div>
         }
       />
       <TreeCanvas members={db.members} relationships={db.relationships} />

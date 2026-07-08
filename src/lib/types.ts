@@ -210,6 +210,27 @@ export interface RelationshipRequest {
   status: "pending" | "approved" | "rejected";
 }
 
+export interface Album {
+  id: string;
+  title: string;
+  description?: string;
+  eventId?: string;
+  hue: number;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface Photo {
+  id: string;
+  albumId: string;
+  /** "seed:<scene>:<n>" renders a generated scene; anything else is a stored upload */
+  file: string;
+  caption?: string;
+  uploadedBy: string;
+  createdAt: string;
+  tagged: string[];
+}
+
 export interface Db {
   members: Member[];
   relationships: Relationship[];
@@ -223,4 +244,6 @@ export interface Db {
   audit: AuditEntry[];
   notifications: AppNotification[];
   invites: Invite[];
+  albums: Album[];
+  photos: Photo[];
 }

@@ -8,13 +8,14 @@ import type { AppNotification, Member } from "@/lib/types";
 import { PixarAvatar } from "./PixarAvatar";
 import { markNotificationsRead, signOut } from "@/lib/actions";
 
-const LINKS: Array<{ href: string; label: string; icon: string; adminOnly?: boolean }> = [
-  { href: "/", label: "Home", icon: "M3 11.2 12 4l9 7.2v7.3a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H4.5A1.5 1.5 0 0 1 3 18.5Z" },
-  { href: "/tree", label: "Tree", icon: "M12 3a3.5 3.5 0 0 1 3.5 3.5c0 .8-.3 1.6-.8 2.2a4 4 0 0 1 2.8 3.8v.5h-4v3.5l2.5 3.5h-8L10.5 16.5V13h-4v-.5a4 4 0 0 1 2.8-3.8 3.5 3.5 0 0 1-.8-2.2A3.5 3.5 0 0 1 12 3Z" },
-  { href: "/members", label: "Family", icon: "M8.5 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm7 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm-7 2c-2.7 0-5.5 1.3-5.5 3.5V19h11v-2.5c0-2.2-2.8-3.5-5.5-3.5Zm7 0c-.4 0-.8 0-1.2.1a4.5 4.5 0 0 1 1.7 3.4V19h5v-2.5c0-2.2-2.8-3.5-5.5-3.5Z" },
-  { href: "/events", label: "Events", icon: "M7 3v2H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 18.5 5H17V3h-2v2H9V3Zm-1 7h12v8H6Zm3 2v2h2v-2Zm4 0v2h2v-2Z" },
+const LINKS: Array<{ href: string; label: string; icon: string; adminOnly?: boolean; mobile?: boolean }> = [
+  { href: "/", label: "Home", mobile: true, icon: "M3 11.2 12 4l9 7.2v7.3a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H4.5A1.5 1.5 0 0 1 3 18.5Z" },
+  { href: "/tree", label: "Tree", mobile: true, icon: "M12 3a3.5 3.5 0 0 1 3.5 3.5c0 .8-.3 1.6-.8 2.2a4 4 0 0 1 2.8 3.8v.5h-4v3.5l2.5 3.5h-8L10.5 16.5V13h-4v-.5a4 4 0 0 1 2.8-3.8 3.5 3.5 0 0 1-.8-2.2A3.5 3.5 0 0 1 12 3Z" },
+  { href: "/members", label: "Family", mobile: true, icon: "M8.5 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm7 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm-7 2c-2.7 0-5.5 1.3-5.5 3.5V19h11v-2.5c0-2.2-2.8-3.5-5.5-3.5Zm7 0c-.4 0-.8 0-1.2.1a4.5 4.5 0 0 1 1.7 3.4V19h5v-2.5c0-2.2-2.8-3.5-5.5-3.5Z" },
+  { href: "/events", label: "Events", mobile: true, icon: "M7 3v2H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 18.5 5H17V3h-2v2H9V3Zm-1 7h12v8H6Zm3 2v2h2v-2Zm4 0v2h2v-2Z" },
   { href: "/polls", label: "Polls", icon: "M5 20V10h3v10Zm5.5 0V4h3v16ZM16 20v-7h3v7Z" },
-  { href: "/funds", label: "Funds", icon: "M6 4h12l-1.5 3H14a4 4 0 0 1 3.5 2H19l-1 2h-.3a4.7 4.7 0 0 1-4.7 4h-1.5l6 5h-3l-6-5v-2h4a2.6 2.6 0 0 0 2.4-2H7l1-2h6.7A2.6 2.6 0 0 0 12.5 7H7Z" },
+  { href: "/memories", label: "Memories", mobile: true, icon: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm.5 12.5h13l-4.2-6-3.2 4-2.1-2.5ZM8 10a1.7 1.7 0 1 0-1.7-1.7A1.7 1.7 0 0 0 8 10Z" },
+  { href: "/funds", label: "Funds", mobile: true, icon: "M6 4h12l-1.5 3H14a4 4 0 0 1 3.5 2H19l-1 2h-.3a4.7 4.7 0 0 1-4.7 4h-1.5l6 5h-3l-6-5v-2h4a2.6 2.6 0 0 0 2.4-2H7l1-2h6.7A2.6 2.6 0 0 0 12.5 7H7Z" },
   { href: "/admin", label: "Admin", icon: "M12 2 4 5.5V11c0 5 3.4 9.3 8 10.5 4.6-1.2 8-5.5 8-10.5V5.5Zm0 4.5a2.5 2.5 0 1 1-2.5 2.5A2.5 2.5 0 0 1 12 6.5ZM12 18a6.8 6.8 0 0 1-4.5-2c.1-1.5 3-2.3 4.5-2.3s4.4.8 4.5 2.3A6.8 6.8 0 0 1 12 18Z", adminOnly: true },
 ];
 
@@ -108,7 +109,7 @@ export function Nav({ me, notifications }: { me: Member; notifications: AppNotif
 
       {/* Mobile bottom tabs */}
       <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t-2 border-cream-deep bg-card/90 px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-md lg:hidden">
-        {items.slice(0, 6).map((l) => {
+        {items.filter((l) => l.mobile).map((l) => {
           const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
           return (
             <Link
