@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { authMode } from "@/lib/auth-config";
 import "./globals.css";
 
 const baloo = Baloo_2({ subsets: ["latin"], variable: "--font-baloo", weight: ["500", "600", "700", "800"] });
@@ -22,9 +24,11 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
+  const html = (
     <html lang="en" className={`${baloo.variable} ${nunito.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
+  // ClerkProvider only when Clerk keys are configured; demo mode is untouched.
+  return authMode() === "clerk" ? <ClerkProvider>{html}</ClerkProvider> : html;
 }

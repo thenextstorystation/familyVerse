@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { mutateDb, newId, readDb } from "./store";
+import { authMode } from "./auth-config";
 import { requireAdmin, requireMember, SESSION_COOKIE } from "./session";
 import { validateRelationship } from "./family";
 import type { AvatarSpec, Db, Member, ReactionKind, RelationshipType, RsvpAnswer, Visibility } from "./types";
@@ -534,6 +535,27 @@ export async function joinWithInvite(code: string, formData: FormData) {
   const birthDate = String(formData.get("birthDate") ?? "");
   if (!fullName || !birthDate)
     redirect(`/join/${code}?error=${encodeURIComponent("Your name and date of birth are required.")}`);
+
+  // Clerk mode: the invite must be completed while signed in to Clerk — the
+  // pending profile is created with the Clerk user id + email so approval
+  // grants that account access.
+  let clerkUserId: string | undefined;
+  let clerkEmail: string | undefined;
+  if (authMode() === "clerk") {
+    const { auth, currentUser } = await import("@clerk/nextjs/server");
+    const { userId } = await auth();
+    if (!userId)
+      redirect(`/join/${code}?error=${encodeURIComponent("Please sign in first, then open your invite link again.")}`);
+    const db = await readDb();
+    if (db.members.some((m) => m.clerkUserId === userId))
+      redirect(`/join/${code}?error=${encodeURIComponent("This account is already linked to a family profile.")}`);
+    const user = await currentUser();
+    clerkUserId = userId;
+    clerkEmail =
+      user?.primaryEmailAddress?.emailAddress.toLowerCase() ??
+      user?.emailAddresses[0]?.emailAddress.toLowerCase();
+  }
+
   const id = newId("m");
   const ok = await mutateDb((db) => {
     const invite = db.invites.find((i) => i.code === code && !i.usedBy);
@@ -541,10 +563,11 @@ export async function joinWithInvite(code: string, formData: FormData) {
     invite.usedBy = id;
     db.members.push({
       id,
+      clerkUserId,
       fullName,
       gender: String(formData.get("gender")) === "female" ? "female" : "male",
       birthDate,
-      email: String(formData.get("email") ?? "").trim() || undefined,
+      email: clerkEmail ?? (String(formData.get("email") ?? "").trim() || undefined),
       bio: String(formData.get("bio") ?? "").trim() || undefined,
       role: "member",
       status: "pending",

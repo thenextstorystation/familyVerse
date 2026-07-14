@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SignIn } from "@clerk/nextjs";
+import { authMode } from "@/lib/auth-config";
 import { readDb } from "@/lib/store";
 import { joinWithInvite } from "@/lib/actions";
 import { Field, inputCls, Notice, selectCls } from "@/components/forms";
@@ -13,6 +15,32 @@ export default async function JoinPage({ params, searchParams }: {
   const invite = db.invites.find((i) => i.code === code.toUpperCase());
   const valid = invite && !invite.usedBy;
   const done = Boolean(sp.done);
+
+  // Clerk mode: an invite is completed while signed in, so the pending
+  // profile can be linked to the Clerk account for the approval flow.
+  let clerkEmail: string | undefined;
+  if (authMode() === "clerk" && valid && !done) {
+    const { auth, currentUser } = await import("@clerk/nextjs/server");
+    const { userId } = await auth();
+    if (!userId) {
+      return (
+        <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center px-4 py-10">
+          <div className="animate-pop mb-6 text-center">
+            <div className="mb-1 text-xs font-black uppercase tracking-widest text-teal-deep">The Kaimal Family · FamilyVerse</div>
+            <h1 className="font-display text-3xl font-extrabold">You&apos;ve been invited 🎉</h1>
+            <p className="mx-auto mt-2 max-w-md text-[14.5px] font-semibold leading-relaxed text-ink-soft">
+              First, sign in or create an account — then we&apos;ll bring you right back here to
+              introduce yourself to the family.
+            </p>
+          </div>
+          <SignIn routing="hash" forceRedirectUrl={`/join/${code}`} signUpForceRedirectUrl={`/join/${code}`} />
+        </main>
+      );
+    }
+    const user = await currentUser();
+    clerkEmail =
+      user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses[0]?.emailAddress;
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10">
@@ -64,9 +92,16 @@ export default async function JoinPage({ params, searchParams }: {
                   <input name="birthDate" type="date" required className={inputCls} />
                 </Field>
               </div>
-              <Field label="Email">
-                <input name="email" type="email" className={inputCls} placeholder="you@example.com" />
-              </Field>
+              {clerkEmail ? (
+                <p className="text-[13px] font-bold text-ink-faint">
+                  Joining as <span className="text-teal-deep">{clerkEmail}</span> — your profile will be
+                  linked to this account.
+                </p>
+              ) : (
+                <Field label="Email">
+                  <input name="email" type="email" className={inputCls} placeholder="you@example.com" />
+                </Field>
+              )}
               <Field label="How are you family?" hint="helps the admin approve you fast">
                 <textarea name="bio" rows={2} className={inputCls + " resize-none"} placeholder="e.g. Divya's fiancé — we met at… long story, ask her." />
               </Field>
