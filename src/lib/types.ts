@@ -23,6 +23,8 @@ export interface FieldPrivacy {
 
 export interface Member {
   id: string;
+  /** Clerk user id, persisted on first successful Clerk sign-in match. */
+  clerkUserId?: string;
   fullName: string;
   nickname?: string;
   gender: "male" | "female";

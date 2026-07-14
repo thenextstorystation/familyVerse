@@ -4,9 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { SignOutButton } from "@clerk/nextjs";
 import type { AppNotification, Member } from "@/lib/types";
 import { PixarAvatar } from "./PixarAvatar";
 import { markNotificationsRead, signOut } from "@/lib/actions";
+
+/** Demo mode: server-action sign-out. Clerk mode: Clerk's client sign-out. */
+function SignOutControl({ clerkMode, children }: { clerkMode: boolean; children: React.ReactNode }) {
+  if (clerkMode) return <SignOutButton redirectUrl="/sign-in">{children}</SignOutButton>;
+  return <form action={signOut}>{children}</form>;
+}
 
 const LINKS: Array<{ href: string; label: string; icon: string; adminOnly?: boolean; mobile?: boolean }> = [
   { href: "/", label: "Home", mobile: true, icon: "M3 11.2 12 4l9 7.2v7.3a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H4.5A1.5 1.5 0 0 1 3 18.5Z" },
@@ -19,7 +26,7 @@ const LINKS: Array<{ href: string; label: string; icon: string; adminOnly?: bool
   { href: "/admin", label: "Admin", icon: "M12 2 4 5.5V11c0 5 3.4 9.3 8 10.5 4.6-1.2 8-5.5 8-10.5V5.5Zm0 4.5a2.5 2.5 0 1 1-2.5 2.5A2.5 2.5 0 0 1 12 6.5ZM12 18a6.8 6.8 0 0 1-4.5-2c.1-1.5 3-2.3 4.5-2.3s4.4.8 4.5 2.3A6.8 6.8 0 0 1 12 18Z", adminOnly: true },
 ];
 
-export function Nav({ me, notifications }: { me: Member; notifications: AppNotification[] }) {
+export function Nav({ me, notifications, clerkMode = false }: { me: Member; notifications: AppNotification[]; clerkMode?: boolean }) {
   const pathname = usePathname();
   const [bellOpen, setBellOpen] = useState(false);
   const unread = notifications.filter((n) => !n.read).length;
@@ -76,7 +83,7 @@ export function Nav({ me, notifications }: { me: Member; notifications: AppNotif
               <div className="truncate text-sm font-extrabold">{me.nickname ?? me.fullName.split(" ")[0]}</div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">{me.role}</div>
             </div>
-            <form action={signOut}>
+            <SignOutControl clerkMode={clerkMode}>
               <button
                 className="cursor-pointer rounded-xl p-2 text-ink-faint transition hover:bg-coral-soft hover:text-coral-deep"
                 title="Sign out"
@@ -86,7 +93,7 @@ export function Nav({ me, notifications }: { me: Member; notifications: AppNotif
                   <path d="M10 4h-5v16h5v-2h-3v-12h3zm4.5 3-1.4 1.4 2.6 2.6h-8.7v2h8.7l-2.6 2.6 1.4 1.4 5-5z" />
                 </svg>
               </button>
-            </form>
+            </SignOutControl>
           </div>
         </div>
       </aside>
@@ -99,11 +106,11 @@ export function Nav({ me, notifications }: { me: Member; notifications: AppNotif
         </Link>
         <div className="flex items-center gap-2">
           <NotificationsBell notifications={notifications} unread={unread} open={bellOpen} setOpen={setBellOpen} compact />
-          <form action={signOut}>
+          <SignOutControl clerkMode={clerkMode}>
             <button className="cursor-pointer rounded-xl p-1" aria-label="Sign out">
               <PixarAvatar member={me} size={36} />
             </button>
-          </form>
+          </SignOutControl>
         </div>
       </header>
 

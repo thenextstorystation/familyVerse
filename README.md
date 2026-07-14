@@ -47,8 +47,13 @@ The demo runs with zero external services. Each seam is one module:
 
 - **Database** — `src/lib/store.ts` (JSON file today) → Prisma + Postgres. All
   reads/writes go through `readDb`/`mutateDb`.
-- **Auth** — `src/lib/session.ts` (cookie demo session) → Clerk. Map
-  `clerkUserId → member`; the invite/approval flow already exists.
+- **Auth** — done: Clerk is built in behind `src/lib/auth-config.ts`. Set
+  `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` (see
+  `.env.example`) and the app switches to real Clerk sign-in: accounts are
+  matched to members by verified email (persisting `clerkUserId` on first
+  match), unknown accounts must come through a `/join/CODE` invite into the
+  admin approval queue. With no keys the zero-config demo picker below runs
+  unchanged.
 - **AI characters** — `src/lib/actions.ts` (`regenerateCharacter`/`finishCharacter`)
   and `src/components/PixarAvatar.tsx`. Today: deterministic procedural SVG.
   Production: photo upload → queued image-generation job → cache the character
