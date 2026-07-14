@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { ClerkProvider } from "@clerk/nextjs";
+import { authMode } from "@/lib/auth-config";
 import "./globals.css";
 
 // Self-hosted (next/font/local) so `npm run build` stays hermetic — no
@@ -41,9 +43,11 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
+  const html = (
     <html lang="en" className={`${baloo.variable} ${nunito.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
+  // ClerkProvider only when Clerk keys are configured; demo mode is untouched.
+  return authMode() === "clerk" ? <ClerkProvider>{html}</ClerkProvider> : html;
 }
