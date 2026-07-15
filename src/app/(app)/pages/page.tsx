@@ -48,9 +48,9 @@ export default async function PagesIndex({ searchParams }: {
                         </span>
                       ) : null;
                     })}
-                    <span className="ml-2 text-[12.5px] font-bold text-ink-faint">{p.members.length} members</span>
+                    <span className="ml-2 text-[12.5px] font-bold text-ink-faint">{p.members.length} {p.members.length === 1 ? "member" : "members"}</span>
                   </span>
-                  <span className="text-[12.5px] font-bold text-ink-faint">{posts.length} posts</span>
+                  <span className="text-[12.5px] font-bold text-ink-faint">{posts.length} {posts.length === 1 ? "post" : "posts"}</span>
                 </div>
               </div>
             </Link>
