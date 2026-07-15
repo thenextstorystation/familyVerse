@@ -1,11 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
 import { authMode } from "@/lib/auth-config";
 import "./globals.css";
 
-const baloo = Baloo_2({ subsets: ["latin"], variable: "--font-baloo", weight: ["500", "600", "700", "800"] });
-const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", weight: ["400", "600", "700", "800", "900"] });
+// Self-hosted (next/font/local) so `npm run build` stays hermetic — no
+// build-time fetch from fonts.googleapis.com (see QA-1).
+const baloo = localFont({
+  src: [
+    { path: "../fonts/baloo-2-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/baloo-2-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/baloo-2-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/baloo-2-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-baloo",
+});
+const nunito = localFont({
+  src: [
+    { path: "../fonts/nunito-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/nunito-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/nunito-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/nunito-latin-800-normal.woff2", weight: "800", style: "normal" },
+    { path: "../fonts/nunito-latin-900-normal.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-nunito",
+});
 
 export const metadata: Metadata = {
   title: "FamilyVerse — the Kaimal family, animated",
