@@ -45,8 +45,14 @@ respected), 17px base font, fully responsive with bottom tabs on mobile.
 
 The demo runs with zero external services. Each seam is one module:
 
-- **Database** — `src/lib/store.ts` (JSON file today) → Prisma + Postgres. All
-  reads/writes go through `readDb`/`mutateDb`.
+- **Database** — done (Phase 1): `src/lib/store.ts` has two storage modes
+  behind the same `readDb`/`mutateDb` seam. Set `DATABASE_URL` (Neon Postgres
+  is the production target — see `.env.example` for the connection-string
+  format) and ALL app data is persisted in Postgres as a single JSONB
+  `app_state` row, self-seeding the database on first boot; `data/db.json` is
+  never touched in this mode. With `DATABASE_URL` unset, the zero-config
+  self-seeding local JSON store runs unchanged. Phase 2 (planned, separate
+  ticket): full relational Prisma schema, one table per entity.
 - **Auth** — done: Clerk is built in behind `src/lib/auth-config.ts`. Set
   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` (see
   `.env.example`) and the app switches to real Clerk sign-in: accounts are
